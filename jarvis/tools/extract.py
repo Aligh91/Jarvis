@@ -8,7 +8,7 @@ from pathlib import Path
 
 TEXT_EXT = {".txt", ".md", ".csv", ".log", ".json", ".xml", ".html", ".htm", ".scr", ".lsp", ".py", ".ps1", ".ini",
             ".yaml", ".yml", ".rtf", ".eml", ".srt", ".vtt"}
-DOC_EXT = {".pdf", ".docx", ".xlsx", ".xlsm"} | TEXT_EXT
+DOC_EXT = {".pdf", ".docx", ".xlsx", ".xlsm", ".dxf"} | TEXT_EXT
 CAD_EXT = {".dwg", ".dxf", ".dwt", ".dgn"}
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".aac", ".wma", ".mp4", ".mkv", ".webm", ".mov"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tif", ".tiff"}
