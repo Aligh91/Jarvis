@@ -7,8 +7,28 @@ and report it in DOCTOR. ``large-v3-turbo`` fp16 uses ~1.6 GB VRAM.
 from __future__ import annotations
 
 import importlib.util
+import os
+import sys
 import threading
+from pathlib import Path
 from typing import Any
+
+
+def _add_cuda_dll_dirs() -> None:
+    """On Windows, expose pip-installed cuBLAS/cuDNN (nvidia-*-cu12) to CTranslate2."""
+    if sys.platform != "win32":
+        return
+    for base in sys.path:
+        nv = Path(base) / "nvidia"
+        if nv.is_dir():
+            for sub in nv.iterdir():
+                b = sub / "bin"
+                if b.is_dir():
+                    try:
+                        os.add_dll_directory(str(b))
+                    except OSError:
+                        pass
+                    os.environ["PATH"] = f"{b}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
 class SpeechToText:
@@ -44,6 +64,7 @@ class SpeechToText:
         with self._lock:
             if self._model is not None:
                 return self._model
+            _add_cuda_dll_dirs()
             from faster_whisper import WhisperModel
             dev, ct = self._pick_device()
             try:
