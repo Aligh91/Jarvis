@@ -13,7 +13,8 @@ import time
 import pytest
 
 pytestmark = [pytest.mark.windows,
-              pytest.mark.skipif(sys.platform != "win32", reason="Pendiente de validación local en Windows 11")]
+              pytest.mark.skipif(sys.platform != "win32" or os.environ.get("JARVIS_LOCAL_VALIDATION") != "1",
+                                 reason="Pendiente de validación local en el Alienware (DOCTOR.ps1 -RunLocalTests)")]
 
 
 def test_nvml_detects_rtx_5070():

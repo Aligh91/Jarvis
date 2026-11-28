@@ -37,6 +37,7 @@ if ($RunLocalTests) {
     Write-Step "Pruebas de validación local (Windows + hardware real)"
     & $script:VenvPython -m pip install pytest pytest-asyncio --quiet
     Push-Location $script:RepoRoot
+    $env:JARVIS_LOCAL_VALIDATION = "1"
     & $script:VenvPython -m pytest -v -m windows tests/test_windows_local.py
     & $script:VenvPython -m pytest -q tests
     Pop-Location
