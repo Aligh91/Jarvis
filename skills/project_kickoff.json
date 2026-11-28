@@ -1,0 +1,11 @@
+{
+  "name": "project_kickoff",
+  "description": "Localiza un proyecto, genera reporte preliminar y lista de seguimiento.",
+  "triggers": ["^(?:prepara|arranque del|kickoff del?)\\s+proyecto\\s+(\\d{2}-\\d{4,5}(?:\\.\\d{1,3})?)$"],
+  "steps": [
+    {"tool": "find_project", "args": {"number": "{1}"}},
+    {"tool": "project_report", "args": {"number": "{1}"}},
+    {"tool": "create_tracking_list", "args": {"project": "{1}"}}
+  ],
+  "enabled": true
+}

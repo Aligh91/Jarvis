@@ -1,0 +1,7 @@
+{
+  "name": "gpu_before_render",
+  "description": "Comprueba la GPU y los procesos pesados antes de un render.",
+  "triggers": ["^(?:esta lista la gpu|est[aá] lista la gpu para renderizar|gpu ready for render)\\??$"],
+  "steps": [{"tool": "gpu_status"}, {"tool": "top_processes", "args": {"sort": "ram"}}],
+  "enabled": true
+}

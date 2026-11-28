@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+node_modules/
+web/dist/
+.jarvis_home/
+*.log
+.env
+.env.*
+test-results/
+playwright-report/

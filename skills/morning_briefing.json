@@ -1,0 +1,7 @@
+{
+  "name": "morning_briefing",
+  "description": "Informe matutino: estado del equipo, GPU y recordatorios pendientes.",
+  "triggers": ["^(?:buenos d[ií]as jarvis|informe matutino|morning briefing|resumen del d[ií]a)$"],
+  "steps": [{"tool": "system_status"}, {"tool": "list_reminders"}],
+  "enabled": true
+}
