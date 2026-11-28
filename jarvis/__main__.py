@@ -161,7 +161,17 @@ def cmd_desktop(args) -> None:
     run_desktop(args)
 
 
+def _utf8_console() -> None:
+    """Windows consoles default to cp1252; never crash on accents/arrows/emoji."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> None:
+    _utf8_console()
     p = argparse.ArgumentParser(prog="jarvis")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd")

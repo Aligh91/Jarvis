@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 
-from conftest import CONTRACT_LINES, MEETING_TEXT, make_pdf  # noqa: E402
+from fixtures import CONTRACT_LINES, MEETING_TEXT, make_pdf  # noqa: E402
 
 from jarvis.config import load_settings, save_settings  # noqa: E402
 from jarvis.security.auth import get_or_create_token  # noqa: E402
