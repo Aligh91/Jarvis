@@ -8,8 +8,8 @@ html,body{margin:0;background:#000}canvas{display:block}
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
 // ====== CONFIG ======
-const BRAND='Tu Negocio';       // nombre del negocio
-const HANDLE='@tunegocio';      // usuario de Instagram
+const BRAND="Cristy's Parties";       // nombre del negocio
+const HANDLE='@cristysparties';      // usuario de Instagram
 const W=1080,H=1920;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const K={navy:'#0B2545',gold:'#F2B705',cream:'#F8EFE6',blush:'#F6A6B9',teal:'#2EC4B6',coral:'#FF6B6B',lilac:'#B79CED',sky:'#7CC6FE',orange:'#E8603C',green:'#22A861'};
@@ -82,7 +82,7 @@ function caption(t,list,col,acc,y=1300){
 const SC=[0,3.5,8,13,17,21,26,30];
 function s1(t,l){ // gancho: sunburst oscuro + logo
   bg('#2b0d0b','#6b2214',t);sunburst(t,W/2,720,'#ff9d5c',.13);blob(W/2,720,700,'#ff7a3d',.25);
-  T('✺',W/2-190,215,78,'#ff8a5b',{});T(BRAND,W/2+30,215,84,'#fff',{serif:true,scale:eb(l/.5)});
+  T('✺',W/2-330,215,70,'#ff8a5b',{});T(BRAND,W/2+40,215,84,'#fff',{serif:true,scale:eb(l/.5)});
   pop(W/2,740,eb((l-.3)/.7),()=>{ctx.save();ctx.rotate(Math.sin(t*3)*.03);RR(-190,-190,380,380,90,'#fff4ea',70);
     ctx.fillStyle=K.orange;ctx.beginPath();ctx.arc(0,0,128,0,7);ctx.fill();
     balloon(-30,-26,54,'#fff4ea',1);balloon(46,14,40,K.gold,1);ctx.restore();});
