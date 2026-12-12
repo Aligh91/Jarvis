@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  await p.goto('file://' + path.join(__dirname, 'reel.html'));
+  await p.goto('file://' + path.join(__dirname, process.env.REEL || 'reel.html'));
   await p.evaluate(() => window.ready);
   const only = process.argv[4] ? process.argv[4].split(',').map(Number) : null; // tiempos de prueba
   const frames = only ? only.map(s => Math.round(s * fps)) : [...Array(dur * fps).keys()];
