@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.alihq-data/
+*.db
+*.token
+.env
+config.local.json
