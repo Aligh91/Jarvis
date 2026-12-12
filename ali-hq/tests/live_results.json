@@ -5,7 +5,7 @@
  },
  "TEST17": {
   "ok": true,
-  "detail": "REVIEW_REQUIRED deliverables=['slugify.py', 'summary.md', 'test_slugify.py']"
+  "detail": "REVIEW_REQUIRED deliverables=['notes.md', 'slugify.py', 'summary.md', 'test_slugify.py']"
  },
  "TEST17b": {
   "ok": true,
@@ -21,11 +21,11 @@
  },
  "TEST18": {
   "ok": true,
-  "detail": "review.md has verdict=True len=2937; reviewer agent=qaqc-reviewer; reviewed task different agent"
+  "detail": "review.md has verdict=True len=2673; reviewer agent=qaqc-reviewer; reviewed task different agent"
  },
  "TEST16": {
   "ok": true,
-  "detail": "status=REVIEW_REQUIRED plan tasks=['civil-engineer', 'civil-engineer', 'software-developer', 'automation-engineer', 'civil-engineer', 'qaqc-reviewer'] err=None"
+  "detail": "status=REVIEW_REQUIRED plan tasks=['civil-engineer', 'civil-engineer', 'software-developer', 'software-developer', 'automation-engineer', 'civil-engineer', 'automation-engineer', 'qaqc-reviewer'] err=None"
  },
  "TEST20": {
   "ok": true,
@@ -45,7 +45,7 @@
  },
  "TEST05": {
   "ok": true,
-  "detail": "event types stored: ['DeliverableRegistered', 'ExecutionFinished', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'TaskCreated', 'TaskStarted', 'TaskStatus', 'UserPromptSubmit', 'WorkerOnline']; total=123"
+  "detail": "event types stored: ['DeliverableRegistered', 'ExecutionFinished', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'TaskCreated', 'TaskStarted', 'TaskStatus', 'UserPromptSubmit', 'WorkerOnline']; total=132"
  },
  "TEST06": {
   "ok": true,
@@ -53,7 +53,7 @@
  },
  "USAGE": {
   "ok": true,
-  "detail": "7 usage rows, api_equiv_total=$0.441, billed=None(UNAVAILABLE)"
+  "detail": "7 usage rows, api_equiv_total=$0.716, billed=None(UNAVAILABLE)"
  },
  "TEST43b": {
   "ok": true,

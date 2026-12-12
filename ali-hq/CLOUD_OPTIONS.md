@@ -9,3 +9,6 @@ Separate layers: hosting UI/API ≠ DB ≠ orchestration ≠ **running agents** 
 |Claude Code on the web / scheduled tasks ("routines")|agent execution|INCLUDED_IN_EXISTING_SUBSCRIPTION (per docs: runs count against account usage; research preview)|Official, needs GitHub repo access; no programmatic hook into ALI HQ verified → **cloud worker stays disabled**|
 |Tailscale (remote access to local control plane)|access|NOT_VERIFIED (free personal tier believed)|simplest path to iPhone access without open ports; needs approval|
 Recommendation (needs approval): Phase 7 = Tailscale to the PC; Phase 8 = move only control plane+DB to a free host, keep execution on the PC; consider Claude Code scheduled tasks for public-research jobs after verifying billing. No service activated.
+
+
+> Phase 2 recommendation: run the (Claude-less) control plane on an always-on device you own + Tailscale serve ($0). Oracle Always Free is NOT_VERIFIED/risky; Cloudflare D1/Workers would require rewriting the control plane (not stdlib Python). Claude execution options: CLOUD_EXECUTION.md. Prices/free tiers here come from secondary sources and must be re-checked.

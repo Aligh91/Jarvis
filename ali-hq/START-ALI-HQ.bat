@@ -5,6 +5,7 @@ cd /d "%~dp0"
 where python >nul 2>nul || (echo Python not found in PATH & pause & exit /b 1)
 if not exist "%USERPROFILE%\.ali-hq" mkdir "%USERPROFILE%\.ali-hq"
 if not exist "%USERPROFILE%\.ali-hq\pids" mkdir "%USERPROFILE%\.ali-hq\pids"
+if not exist "%USERPROFILE%\.ali-hq\logs" mkdir "%USERPROFILE%\.ali-hq\logs"
 echo Starting ALI HQ control plane on http://127.0.0.1:8765 ...
 powershell -NoProfile -Command "$p=Start-Process python -ArgumentList '-m','hq','serve' -WorkingDirectory '%~dp0' -WindowStyle Minimized -PassThru -RedirectStandardError '%USERPROFILE%\.ali-hq\logs\server.err'; $p.Id | Out-File -Encoding ascii '%USERPROFILE%\.ali-hq\pids\server.pid'"
 timeout /t 2 >nul

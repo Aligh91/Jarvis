@@ -9,7 +9,7 @@ def main():
     s.add_argument("--tls-cert"); s.add_argument("--tls-key"); s.add_argument("--behind-https-proxy", action="store_true")
     sub.add_parser("set-password", help="set/change the single owner password (prompts; or ALIHQ_NEW_PASSWORD_FILE)")
     w = sub.add_parser("worker"); w.add_argument("--url", default="http://127.0.0.1:8765"); w.add_argument("--id", default="alienware-local"); w.add_argument("--token-file", help="file with this worker's token (remote control planes)")
-    sub.add_parser("doctor"); sub.add_parser("sync-agents"); sub.add_parser("backup")
+    sub.add_parser("doctor"); sub.add_parser("selftest-security"); sub.add_parser("sync-agents"); sub.add_parser("backup")
     t = sub.add_parser("worker-token"); t.add_argument("worker_id"); t.add_argument("--env", default="local")
     r = sub.add_parser("revoke-worker"); r.add_argument("worker_id")
     a = ap.parse_args()
@@ -28,6 +28,8 @@ def main():
         try: Auth(HQ().db).set_password(pw)
         except ValueError as e: sys.exit(str(e))
         print("owner password set; all existing sessions revoked")
+    elif a.cmd == "selftest-security":
+        from .selftest import run; sys.exit(run())
     elif a.cmd == "doctor":
         from .doctor import run; sys.exit(run())
     elif a.cmd == "sync-agents":

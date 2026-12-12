@@ -20,3 +20,7 @@ Office (isometric, 10 rooms, 12 agents) · Command (goal → plan → approve) �
 `python -m unittest discover -s tests -p "test_*.py"` · `node tests/ui_check.js <url> <outdir>` · `ALIHQ_LIVE=1 python tests/live_claude.py` (real Claude sessions). Results: `TEST_RESULTS.md`.
 
 Docs: ARCHITECTURE · AGENTS · SECURITY · CAPABILITIES_MATRIX · HYBRID_ARCHITECTURE · CLOUD_OPTIONS · POWER_MANAGEMENT · COST_ANALYSIS · ROADMAP · IMPLEMENTATION_STATUS · NEXT_SESSION.
+
+
+## Phase 2 additions
+Owner login, Bash sandbox, `deploy/` kit, `INSTALL_WINDOWS.md`, `CLOUD_EXECUTION.md`, `python -m hq selftest-security`, screenshots/video in `docs/media/`. Run `python -m hq set-password` before any non-loopback use.

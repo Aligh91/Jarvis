@@ -66,9 +66,8 @@ def make_handler(hq: HQ, secure_cookie=False, extra_hosts=()):
             return self.headers.get("X-ALIHQ") == "1"
 
         def _json(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > 1_000_000: raise HQError("body too large", 413)
-            return json.loads(self.rfile.read(n) or b"{}") if n else {}
+            raw = self._rawbody
+            return json.loads(raw) if raw else {}
 
         def _worker(self):
             wid = self.headers.get("X-Worker-Id", "")
@@ -80,7 +79,11 @@ def make_handler(hq: HQ, secure_cookie=False, extra_hosts=()):
         def do_POST(self): self._route("POST")
 
         def _route(self, method):
+            self._rawbody = b""
             try:
+                n = int(self.headers.get("Content-Length") or 0)       # always drain the body: keep-alive must not desync
+                if n > (12_000_000 if self.path.startswith("/api/worker/finish") else 1_000_000): self.close_connection = True; raise HQError("body too large", 413)
+                if n: self._rawbody = self.rfile.read(n)
                 if not self._host_ok():
                     return self._send(403, {"error": "bad host"})
                 u = urlparse(self.path); path = u.path; qs = {k: v[0] for k, v in parse_qs(u.query).items()}

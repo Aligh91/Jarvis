@@ -6,6 +6,7 @@
 - No fake activity: UI states come from `HQ.agent_states()`. DEMO data lives only in `web/demo.js`.
 - Never print/store secrets, prompts or tool outputs in events (hook + `ingest_event` strip them).
 - Do not modify `~/.claude/settings.json`; use `scripts/install_hooks.py` (dry-run default, backup, rollback) only with the user's approval.
+- Security gates: `ALIHQ_LIVE=1 python tests/live_security.py` (Bash sandbox, 11 probes) must stay green when touching worker.py sandbox/tool logic; `python tests/sim_independent_plane.py` for control-plane/worker protocol changes. `deploy/` (Dockerfile etc.) is optional deployment tooling, not an app dependency.
 - Budget: $0 extra. No paid API keys, no cloud services, no public ports, no WoL/shutdown automation without explicit approval.
 - Run before commit: `python -m unittest discover -s tests -p "test_*.py"` and `node tests/ui_check.js`.
 - Read `NEXT_SESSION.md` first; don't repeat the audit in `CAPABILITIES_MATRIX.md`.

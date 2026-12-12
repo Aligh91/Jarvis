@@ -454,7 +454,9 @@ class HQ:
             self._ev("ExecutionFinished", task_id=tid, project_id=t["project_id"], agent_id=t["assigned_agent"], status="EXECUTION_FINISHED",
                      session_id=sid, worker_id=w["worker_id"], source="worker")
             for d in outcome.get("deliverables", []):
-                try: self.register_deliverable(tid, d["path"], d.get("sha256"), d.get("size"), w)
+                try:
+                    if d.get("content_b64") is not None: d = {**d, "path": self._store_uploaded(t, d.get("rel") or "", d["content_b64"])}
+                    self.register_deliverable(tid, d["path"], d.get("sha256"), d.get("size"), w)
                 except HQError: pass
             return {"ok": True, "status": self.validate_deliverables(tid)}
         err = (outcome.get("error") or "unknown error")[:2000]
@@ -463,6 +465,20 @@ class HQ:
                  source="worker", meta={"error": err[:200]})
         self.notify("task_failed", f"Task failed: {t['title']}", err[:200], task_id=tid, severity="error")
         return {"ok": True, "status": "FAILED"}
+
+    MAX_UPLOAD = 8_000_000
+
+    def _store_uploaded(self, t, rel, b64):
+        """Remote worker (separate machine): store uploaded deliverable bytes inside THIS control plane's task workspace."""
+        import base64
+        root = (home() / "workspaces" / (t["workspace"] or "")).resolve()
+        dest = (root / rel).resolve()
+        try: dest.relative_to(root)
+        except ValueError:
+            self.db.audit("hq", "upload_rejected_outside_workspace", t["task_id"], {"rel": rel[:200]}); raise HQError("bad deliverable path", 403)
+        if not rel or len(b64) > self.MAX_UPLOAD * 4 // 3 + 8: raise HQError("deliverable too large or unnamed", 413)
+        dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(base64.b64decode(b64))
+        return str(dest)
 
     def register_deliverable(self, tid, path, sha256=None, size=None, w=None):
         t = self.task(tid)

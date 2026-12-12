@@ -1,0 +1,5 @@
+# Option A: public/LAN HTTPS with automatic certs (needs a domain you own — NOT free-guaranteed, price NOT_VERIFIED)
+# Option B (preferred, $0): skip Caddy and run `tailscale serve --https=443 http://127.0.0.1:8765` (tailnet-only, no public port). Tailscale free-plan terms: NOT VERIFIED this session.
+hq.example.com {
+    reverse_proxy 127.0.0.1:8765
+}

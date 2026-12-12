@@ -1,0 +1,19 @@
+# systemd unit for an always-on Linux box (Raspberry Pi / mini PC / Home Assistant OS add-on host / free VM). UNTESTED here (no systemd in the build container).
+[Unit]
+Description=ALI HQ control plane
+After=network-online.target
+
+[Service]
+User=alihq
+WorkingDirectory=/opt/ali-hq
+Environment=ALIHQ_HOME=/var/lib/ali-hq
+Environment=ALIHQ_ALLOWED_HOSTS=hq.example.ts.net
+ExecStart=/usr/bin/python3 -m hq serve --host 127.0.0.1 --port 8765 --behind-https-proxy
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ali-hq
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

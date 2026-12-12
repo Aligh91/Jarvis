@@ -187,8 +187,8 @@
   }
   async function renderOps() {
     const el = $('#v-ops'); if (!S.ov) return; const s = S.sys, m = x => x && x.value != null ? `${x.value}${x.unit === '%' ? '%' : ' ' + x.unit}` : 'n/a', tg = x => `<span class="tag ${x ? x.measure : 'UNAVAILABLE'}">${x ? x.measure : 'UNAVAILABLE'}</span>`;
-    const u = S.ov.usage; let pw = null, aud = [];
-    if (S.mode === 'LIVE') { try { pw = await api.get('/api/power/shutdown-check'); aud = (await api.get('/api/audit')).audit.slice(0, 10); } catch (e) {} }
+    const u = S.ov.usage; let pw = null, aud = [], ses = [];
+    if (S.mode === 'LIVE') { try { pw = await api.get('/api/power/shutdown-check'); aud = (await api.get('/api/audit')).audit.slice(0, 10); if (S.authConfigured) ses = (await api.get('/api/auth/sessions')).sessions || []; } catch (e) {} }
     el.innerHTML = `<h2>Operations Control Room</h2>${S.mode === 'DEMO' ? '<p class="mut">Metrics are not simulated; switch to LIVE.</p>' : ''}
       <div class="grid kpis">${s ? [['CPU', s.cpu_pct], ['RAM', s.ram_pct], ['Disk', s.disk_pct], ['GPU', s.gpu], ['VRAM used', s.vram_used_mb], ['GPU temp', s.gpu_temp_c]].map(([l, v]) => `<div class="kpi"><b>${m(v)}</b><small>${l} ${tg(v)}</small></div>`).join('') : '<p class="mut">System metrics unavailable.</p>'}</div>
       <div class="grid cols" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Workers</h3>${workersTable(S.ov.workers)}</div>

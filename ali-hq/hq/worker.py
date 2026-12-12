@@ -92,6 +92,11 @@ class Worker:
         self.max_parallel = max_parallel or 4
         self.lock = threading.Lock()
 
+    def _remote(self):
+        from urllib.parse import urlparse
+        if os.environ.get("ALIHQ_FORCE_UPLOAD") == "1": return True      # simulation / forced mode
+        return (urlparse(self.url).hostname or "") not in ("127.0.0.1", "localhost", "::1")
+
     # --- http
     def call(self, path, body=None, timeout=10):
         req = urllib.request.Request(self.url + path, data=json.dumps(body or {}).encode(), method="POST",
@@ -158,7 +163,10 @@ class Worker:
         for p in sorted(ws.rglob("*")):
             if p.is_file() and "inputs" not in p.relative_to(ws).parts and not any(x.startswith(".") or x == "__pycache__" for x in p.relative_to(ws).parts) and \
                (p.name not in before or p.stat().st_mtime > before.get(p.name, 0)):
-                outcome["deliverables"].append({"path": str(p)})
+                d = {"path": str(p), "rel": p.relative_to(ws).as_posix()}
+                if self._remote() and p.stat().st_size <= 8_000_000:   # separate control plane cannot see this disk: upload bytes
+                    import base64; d["content_b64"] = base64.b64encode(p.read_bytes()).decode()
+                outcome["deliverables"].append(d)
         for attempt in range(30):                              # survive control-plane outages
             try:
                 self.call("/api/worker/finish", {"task_id": tid, "run_id": run_id, "outcome": outcome}); break

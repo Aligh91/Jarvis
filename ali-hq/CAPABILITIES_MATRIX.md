@@ -13,3 +13,11 @@
 |Official cloud execution|Claude Code on the web + scheduled tasks exist (see CLOUD_OPTIONS). Programmatic use/billing rules reported inconsistently → **NOT_VERIFIED**, cloud worker stays disabled|
 |MCP integrations on PC / existing skills / Home Assistant / WoL|**UNVERIFIED** (not reachable from this container)|
 |GPU|none here; worker detects via nvidia-smi|
+
+
+## Phase 2 additions
+- Owner auth (scrypt, sessions, CSRF, throttle, revoke): TESTED (tests/test_auth.py, tests/ui_login_check.js).
+- Native Bash sandbox + read confinement (Linux): TESTED live, 11/11 probes (tests/live_security.py). Windows native: Bash removed; WSL2 recommended; NOT TESTED.
+- Independent control plane: architecture SIMULATED on one machine (tests/sim_independent_plane.py 13/13); no real cloud deployment.
+- Remote worker deliverable upload: TESTED (tests/test_upload.py + simulation).
+- Cloud Claude execution: see CLOUD_EXECUTION.md (Routines /fire is the only official external trigger; not implemented).

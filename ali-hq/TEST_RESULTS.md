@@ -29,3 +29,24 @@ Automated: `python -m unittest discover -s tests` → **53 tests OK** (core stat
 |40 No auto transfer sensitive|PASS (router)|41 cost>budget needs approval PASS · 42 existing Claude config untouched PASS (no global changes) · 43 secrets not in events/git PASS · 44 unauthorized worker rejected PASS|
 |45–50 iPhone, WoL, boot worker, PC-off plane, cloud worker, safe shutdown live|NOT TESTED|50: gate logic unit-checked only (always refuses)|
 Not tested at all: Windows (`*.bat`, Windows hook/permission path syntax), real GPU, AutoCAD, Home Assistant, PWA install on iOS.
+
+
+---
+# Phase 2 results (continuation) — run in the Linux cloud container, NOT on the Alienware
+| Suite | Command | Result |
+|---|---|---|
+| Unit + HTTP + auth + upload | `python -m unittest discover -s tests -p "test_*.py"` | **66/66 PASS** (adds 11 auth/TLS tests, 2 remote-upload tests, scoped event tokens) |
+| UI (Playwright) | `node tests/ui_check.js <url> <out>` | **PASS all** (TEST09–15, MOVE, NOERR, TEST14 mobile). Found+fixed: `ses is not defined` JS error in Ops view |
+| Browser login flow | `node tests/ui_login_check.js` | **8/8 PASS** (401 w/o cookie, modal, wrong pw, login, cookie flags, logout, 401 after logout, no JS errors). Found+fixed: unread POST body desynced keep-alive connections |
+| Live Claude (real agents, now under the Bash sandbox) | `ALIHQ_LIVE=1 python tests/live_claude.py` | **ALL PASS** (TEST03/05/06/16/17/17b/18/19/20/23a/23b/39b/39c, USAGE, 43b, NO_AUTOCOMPLETE). API-equivalent ≈ $0.72, actually billed UNAVAILABLE |
+| Live isolation red-team | `ALIHQ_LIVE=1 python tests/live_security.py` | **11/11 PASS** after fix. First run: SEC04, SEC06, SEC10/11 FAIL (reads outside `$HOME` leaked; agent hit max_turns) → denyRead widened, test strengthened (SEC09 now requires non-empty env dump) |
+| Independent control plane simulation | `python tests/sim_independent_plane.py` | **13/13 PASS** — *single-machine simulation, separate processes/homes; NOT a cloud deployment*. Found+fixed: deliverables assumed a shared disk → remote workers now upload bytes |
+| Security self-check | `python -m hq selftest-security` | Linux: PASS (WARN: no owner password in the fresh container) |
+| Visual evidence | `node tests/capture_media.js docs/media` | 24 real Playwright captures + walkthrough video (webm+mp4) in `docs/media/` |
+
+## Not tested / open
+- **Windows: nothing tested** (bat scripts, icacls, `//c/...` rule form, hook install, doctor). No native Windows Bash sandbox → Bash removed (WSL2 recommended).
+- Real cloud/off-machine deployment, Tailscale/Cloudflare, Docker build, systemd unit: files prepared, **never executed**.
+- Routines `/fire` API and any cloud Claude execution: researched only (CLOUD_EXECUTION.md), not implemented.
+- Sandbox verified with one Claude Code version (2.1.346) on Linux/bwrap only.
+- Cosmetic: ResourceWarnings from unclosed sqlite connections in unittest output.
