@@ -1,0 +1,8 @@
+{
+  "motor": "kokoro",
+  "voz_id": "em_alex",
+  "idioma": "es",
+  "velocidad": 0.95,
+  "modelo_dir": "~/.cache/kokoro",
+  "modelo_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+}
