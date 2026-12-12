@@ -1,0 +1,4 @@
+# Power management — status: NOT IMPLEMENTED (design only)
+All power modes locked to MANUAL (`POST /api/settings` rejects others with 403). Nothing touches BIOS, router, firewall, SonicWall, Home Assistant.
+Needs on-PC verification before Phase 7: Home Assistant up while PC is off (usually yes, separate host), NIC WoL support + BIOS "Wake on LAN" + Ethernet (not Wi-Fi) + Windows Fast Startup off + magic packet allowed from HA's subnet; WoL from full shutdown (S5) vs sleep/hibernate differ; worker must start at boot (scheduled task "at startup", pre-login works for Python/Claude only if credentials are available without an interactive session — AutoCAD/GUI apps need a logged-in session; **not verified**).
+Safe-shutdown gate (`/api/power/shutdown-check`, implemented): requires no running tasks, no active Claude sessions (1 h), GPU idle verified, AutoCAD-not-running verified, no unsaved files verified. The last two are unverifiable today → gate always says NO.

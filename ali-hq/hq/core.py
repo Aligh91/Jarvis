@@ -664,7 +664,7 @@ class HQ:
             return self.project(p["project_id"])
         p = self.create_project(goal[:70], "Research", goal)
         sch = ('{"project":{"name":"","category":"one of %s","objective":""},"tasks":[{"key":"short-id","title":"","description":"",'
-               '"agent":"one of: civil-engineer, software-developer, automation-engineer, qaqc-reviewer, regulatory-researcher",'
+               '"agent":"one of: civil-engineer, software-developer, automation-engineer, qaqc-reviewer (other agents are NOT_CONFIGURED; do not use them)",'
                '"depends_on":["key"],"acceptance":"","exec_policy":"ANY_AVAILABLE","data_class":"internal|sensitive"}],"risks":[],"decisions_needed":[]}' % CATEGORIES)
         self.create_task("Plan: " + goal[:80], p["project_id"], agent="chief-of-staff", priority=1,
                          description=f"CEO goal:\n{goal}\n\nProduce plan.json (valid JSON only) with this schema:\n{sch}\n"

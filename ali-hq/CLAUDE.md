@@ -1,0 +1,11 @@
+# ALI HQ — instructions for future Claude Code sessions
+- Project lives in `ali-hq/` (inside repo aligh91/jarvis, unrelated to the J.A.R.V.I.S. app in the repo root). Do not modify the root project.
+- Python stdlib only. Do NOT add dependencies, Electron, Docker, frameworks. Frontend = vanilla JS + Canvas 2D.
+- **Single source of truth for task state = SQLite (`hq/core.py`).** Never add a second state store (no agents.json writes).
+- A finished Claude session NEVER completes a task. Only `HQ.accept()` (human) → COMPLETED. Keep this invariant (tests enforce it).
+- No fake activity: UI states come from `HQ.agent_states()`. DEMO data lives only in `web/demo.js`.
+- Never print/store secrets, prompts or tool outputs in events (hook + `ingest_event` strip them).
+- Do not modify `~/.claude/settings.json`; use `scripts/install_hooks.py` (dry-run default, backup, rollback) only with the user's approval.
+- Budget: $0 extra. No paid API keys, no cloud services, no public ports, no WoL/shutdown automation without explicit approval.
+- Run before commit: `python -m unittest discover -s tests -p "test_*.py"` and `node tests/ui_check.js`.
+- Read `NEXT_SESSION.md` first; don't repeat the audit in `CAPABILITIES_MATRIX.md`.

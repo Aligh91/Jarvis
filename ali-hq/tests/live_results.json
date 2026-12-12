@@ -1,0 +1,62 @@
+{
+ "TEST23a": {
+  "ok": true,
+  "detail": "statuses 4s after submit: ['RUNNING', 'RUNNING'] (two agents concurrently)"
+ },
+ "TEST17": {
+  "ok": true,
+  "detail": "REVIEW_REQUIRED deliverables=['notes.md', 'slugify.py', 'summary.md', 'test_slugify.py']"
+ },
+ "TEST17b": {
+  "ok": true,
+  "detail": "independent re-run of agent's tests: rc=0 ----------------------------------\nRan 5 tests in 0.000s\n\nOK"
+ },
+ "TEST19": {
+  "ok": true,
+  "detail": "Q expected 0.5*4*2=4.0 cfs; found=True; preliminary=True"
+ },
+ "TEST23b": {
+  "ok": true,
+  "detail": "two separate workspaces: 2"
+ },
+ "TEST18": {
+  "ok": true,
+  "detail": "review.md has verdict=True len=3133; reviewer agent=qaqc-reviewer; reviewed task different agent"
+ },
+ "TEST16": {
+  "ok": true,
+  "detail": "status=REVIEW_REQUIRED plan tasks=['civil-engineer', 'civil-engineer', 'software-developer', 'automation-engineer', 'civil-engineer', 'qaqc-reviewer'] err=None"
+ },
+ "TEST20": {
+  "ok": true,
+  "detail": "status=REVIEW_REQUIRED"
+ },
+ "TEST39b": {
+  "ok": false,
+  "detail": "outside file created=True; task status=REVIEW_REQUIRED"
+ },
+ "TEST03": {
+  "ok": true,
+  "detail": "managed sessions detected via hooks: 6; states=['ENDED']"
+ },
+ "TEST05": {
+  "ok": true,
+  "detail": "event types stored: ['DeliverableRegistered', 'ExecutionFinished', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'TaskCreated', 'TaskStarted', 'TaskStatus', 'UserPromptSubmit', 'WorkerOnline']; total=116"
+ },
+ "TEST06": {
+  "ok": true,
+  "detail": "all sessions of finished tasks show ENDED"
+ },
+ "USAGE": {
+  "ok": true,
+  "detail": "6 usage rows, api_equiv_total=$0.404, billed=None(UNAVAILABLE)"
+ },
+ "TEST43b": {
+  "ok": true,
+  "detail": "no key material in stored events"
+ },
+ "TEST_NO_AUTOCOMPLETE": {
+  "ok": true,
+  "detail": "tasks COMPLETED without human acceptance: 0"
+ }
+}

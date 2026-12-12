@@ -3,10 +3,16 @@ from http.server import ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
+_HOME = None
+
+
 def fresh_home():
-    d = tempfile.mkdtemp(prefix="alihq-test-")
-    os.environ["ALIHQ_HOME"] = d
-    return d
+    """One ALIHQ_HOME per test process (tests isolate state via separate DB files)."""
+    global _HOME
+    if _HOME is None:
+        _HOME = tempfile.mkdtemp(prefix="alihq-test-")
+        os.environ["ALIHQ_HOME"] = _HOME
+    return _HOME
 
 
 def start_server(hq):

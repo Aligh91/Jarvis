@@ -9,7 +9,7 @@ CAPS_CLOUD = {"os": "linux", "gpu": False, "apps": [], "claude": True, "tools": 
 
 
 def mk():
-    db = DB(os.path.join(fresh_home(), "t.db")); hq = HQ(db)
+    db = DB(os.path.join(fresh_home(), f"t{time.time_ns()}.db")); hq = HQ(db)
     return hq
 
 
@@ -28,9 +28,9 @@ class Foundation(unittest.TestCase):
         self.assertEqual({a["status"] for a in hq.agents() if not a["functional"]}, {"NOT_CONFIGURED"})
 
     def test07_restart_preserves_history(self):
-        d = fresh_home(); hq = HQ(DB(os.path.join(d, "r.db"))); p = hq.create_project("P", "Research")
+        d = fresh_home(); rp = os.path.join(d, f"restart{time.time_ns()}.db"); hq = HQ(DB(rp)); p = hq.create_project("P", "Research")
         t = hq.create_task("T", p["project_id"], agent="software-developer")
-        hq2 = HQ(DB(os.path.join(d, "r.db")))
+        hq2 = HQ(DB(rp))
         self.assertEqual(hq2.task(t["task_id"])["title"], "T")
         self.assertTrue(hq2.events())
 

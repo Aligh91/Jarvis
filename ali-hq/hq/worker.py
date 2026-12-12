@@ -18,6 +18,18 @@ SCRIPTS = {
 }
 
 
+def scoped_tools(tools, dirs):
+    """Path-scope file tools to the workspace (+ explicit grants). `//abs/path/**` is Claude Code's absolute-path rule form
+    (verified on Linux; Windows drive-letter form UNVERIFIED -> run tests/live_claude.py TEST39b on the PC)."""
+    out = []
+    for t in tools:
+        if t in ("Read", "Write", "Edit"):
+            out += [f"{t}(//{Path(d).resolve().as_posix().lstrip('/')}/**)" for d in dirs]
+        else:
+            out.append(t)
+    return out
+
+
 def detect_caps(cfg):
     cc = shutil.which(cfg.get("claude_bin", "claude"))
     gpu = monitor._gpu()
@@ -111,7 +123,7 @@ class Worker:
         if self.running.get(tid, {}).get("cancelled"): outcome = {"ok": False, "cancelled": True}
         outcome["deliverables"] = []
         for p in sorted(ws.rglob("*")):
-            if p.is_file() and "inputs" not in p.relative_to(ws).parts and not p.name.startswith(".") and \
+            if p.is_file() and "inputs" not in p.relative_to(ws).parts and not any(x.startswith(".") or x == "__pycache__" for x in p.relative_to(ws).parts) and \
                (p.name not in before or p.stat().st_mtime > before.get(p.name, 0)):
                 outcome["deliverables"].append({"path": str(p)})
         for attempt in range(30):                              # survive control-plane outages
@@ -155,8 +167,10 @@ class Worker:
         prompt += "Write all deliverables as files in the current directory. End with a brief summary listing them."
         cmd = [self.cfg.get("claude_bin", "claude"), "-p", prompt, "--output-format", "json", "--max-turns", str(ag.get("max_turns", 10)),
                "--permission-mode", "dontAsk", "--settings", str(sf), "--model", ag.get("model", "sonnet"),
-               "--append-system-prompt", ag.get("system_instructions", ""), f"--allowedTools={','.join(ag.get('authorized_tools', ['Read']))}"]
-        for d in self.cfg.get("authorized_dirs", {}).get(t["project_id"], []):   # explicit per-project grants only
+               "--append-system-prompt", ag.get("system_instructions", ""), None]
+        grants = list(self.cfg.get("authorized_dirs", {}).get(t["project_id"], []))   # explicit per-project grants only
+        cmd[-1] = f"--allowedTools={','.join(scoped_tools(ag.get('authorized_tools', ['Read']), [ws] + grants))}"
+        for d in grants:
             cmd += ["--add-dir", d]
         p = subprocess.Popen(cmd, cwd=ws, env=self._env(t, claim), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.running[t["task_id"]]["proc"] = p

@@ -41,6 +41,13 @@ class Http(unittest.TestCase):
         s, b = api(URL, "/api/power/shutdown-check"); self.assertFalse(b["safe"])
 
 
+class Scope(unittest.TestCase):
+    def test_scoped_tools(self):
+        from hq.worker import scoped_tools
+        r = scoped_tools(["Read", "Write", "Bash(python3:*)", "Glob"], ["/a/b"])
+        self.assertEqual(r, ["Read(//a/b/**)", "Write(//a/b/**)", "Bash(python3:*)", "Glob"])
+
+
 class WorkerE2E(unittest.TestCase):
     """Real worker process logic against the real HTTP control plane, using the allowlisted script executor."""
     @classmethod

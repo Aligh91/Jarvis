@@ -1,1 +1,51 @@
-<html><body>ALI HQ placeholder</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>ALI HQ — AI Agent Headquarters</title>
+</head>
+<body>
+<div id="banner" hidden></div>
+<header>
+  <div class="brand"><span class="logo">HQ</span><b>ALI HQ</b></div>
+  <nav id="tabs">
+    <button data-view="office" class="on">Office</button><button data-view="command">Command</button><button data-view="tasks">Tasks</button>
+    <button data-view="projects">Projects</button><button data-view="ops">Ops</button><button data-view="inbox">Inbox <i id="unread" hidden>0</i></button>
+  </nav>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search agents…" aria-label="Search agents">
+    <select id="deptFilter" aria-label="Department filter"><option value="">All depts</option></select>
+    <select id="stateFilter" aria-label="State filter"><option value="">All states</option></select>
+    <button id="modeBtn" title="Switch DEMO / LIVE">LIVE</button>
+    <button id="themeBtn" title="Dark / light" aria-label="Toggle theme">◐</button>
+    <button id="fsBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+</header>
+<main>
+  <section id="v-office" class="view on">
+    <div class="stage"><canvas id="office" aria-label="Isometric virtual office"></canvas>
+      <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit">⤢</button></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside id="side"></aside>
+  </section>
+  <section id="v-command" class="view"></section>
+  <section id="v-tasks" class="view"></section>
+  <section id="v-projects" class="view"></section>
+  <section id="v-ops" class="view"></section>
+  <section id="v-inbox" class="view"></section>
+</main>
+<div id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div id="toast" hidden></div>
+<script src="office.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
