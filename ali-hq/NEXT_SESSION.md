@@ -1,0 +1,6 @@
+# Next session
+**State**: Phases 0–4 core done in cloud container; all automated + live tests pass (see TEST_RESULTS.md). Branch `claude/ali-hq-agent-system-8guwce`, folder `ali-hq/`.
+**First things on the Alienware** (nothing Windows-side has been run): 1) `python -m hq doctor` 2) `START-ALI-HQ.bat` 3) set `~/.ali-hq/config.json` `{"claude_enabled": true}` 4) run `ALIHQ_LIVE=1 python tests/live_claude.py` → check TEST39b/39c (Windows `//C:/...` rule form unverified) 5) audit installed tools/MCP/skills/HA (CAPABILITIES_MATRIX is Linux-only).
+**Approvals needed**: installing hooks into global Claude settings (`scripts/install_hooks.py`, dry-run first) · Tailscale/remote access · Home Assistant/WoL tests · any hosting · enabling cloud worker · activating more agents.
+**Next steps**: (1) Windows validation + fix · (2) sandbox Bash agents (restricted user/WSL) · (3) transcript JSONL reconcile for unmanaged sessions · (4) UI auth + TLS before remote · (5) improve Chief plan quality/tests · (6) git worktrees for shared-repo tasks · (7) activate Regulatory Researcher (needs WebSearch policy) and CAD (needs PC) · (8) verify programmatic-usage billing with Anthropic docs.
+**Don't redo**: environment audit of this container, hook payload verification, architecture choices.

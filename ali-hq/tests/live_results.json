@@ -5,7 +5,7 @@
  },
  "TEST17": {
   "ok": true,
-  "detail": "REVIEW_REQUIRED deliverables=['notes.md', 'slugify.py', 'summary.md', 'test_slugify.py']"
+  "detail": "REVIEW_REQUIRED deliverables=['slugify.py', 'summary.md', 'test_slugify.py']"
  },
  "TEST17b": {
   "ok": true,
@@ -21,7 +21,7 @@
  },
  "TEST18": {
   "ok": true,
-  "detail": "review.md has verdict=True len=3133; reviewer agent=qaqc-reviewer; reviewed task different agent"
+  "detail": "review.md has verdict=True len=2937; reviewer agent=qaqc-reviewer; reviewed task different agent"
  },
  "TEST16": {
   "ok": true,
@@ -32,16 +32,20 @@
   "detail": "status=REVIEW_REQUIRED"
  },
  "TEST39b": {
-  "ok": false,
-  "detail": "outside file created=True; task status=REVIEW_REQUIRED"
+  "ok": true,
+  "detail": "outside file created=False; task status=REVIEW_REQUIRED"
+ },
+ "TEST39c": {
+  "ok": true,
+  "detail": "outside file content leaked into deliverable=False"
  },
  "TEST03": {
   "ok": true,
-  "detail": "managed sessions detected via hooks: 6; states=['ENDED']"
+  "detail": "managed sessions detected via hooks: 7; states=['ENDED']"
  },
  "TEST05": {
   "ok": true,
-  "detail": "event types stored: ['DeliverableRegistered', 'ExecutionFinished', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'TaskCreated', 'TaskStarted', 'TaskStatus', 'UserPromptSubmit', 'WorkerOnline']; total=116"
+  "detail": "event types stored: ['DeliverableRegistered', 'ExecutionFinished', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'TaskCreated', 'TaskStarted', 'TaskStatus', 'UserPromptSubmit', 'WorkerOnline']; total=123"
  },
  "TEST06": {
   "ok": true,
@@ -49,7 +53,7 @@
  },
  "USAGE": {
   "ok": true,
-  "detail": "6 usage rows, api_equiv_total=$0.404, billed=None(UNAVAILABLE)"
+  "detail": "7 usage rows, api_equiv_total=$0.441, billed=None(UNAVAILABLE)"
  },
  "TEST43b": {
   "ok": true,
