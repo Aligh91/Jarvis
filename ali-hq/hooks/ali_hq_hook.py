@@ -19,6 +19,17 @@ SAFE_KEYS = ("hook_event_name", "session_id", "tool_name", "tool_use_id", "agent
              "transcript_path", "task_id", "task_subject", "teammate_name", "trigger")
 
 
+def _token():
+    t = os.environ.get("ALI_HQ_TOKEN")
+    if t:
+        return t
+    try:  # unmanaged sessions: low-privilege observer token (can only report unmanaged events)
+        home = os.environ.get("ALI_HQ_HOME") or os.path.join(os.path.expanduser("~"), ".ali-hq")
+        return open(os.path.join(home, "observer.token")).read().strip()
+    except Exception:
+        return ""
+
+
 def main():
     try:
         raw = sys.stdin.read()
@@ -70,7 +81,7 @@ def main():
     try:
         req = urllib.request.Request(url + "/api/events", data=body, method="POST", headers={
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + os.environ.get("ALI_HQ_TOKEN", "")})
+            "Authorization": "Bearer " + _token()})
         urllib.request.urlopen(req, timeout=1.5).read()
         return
     except Exception:

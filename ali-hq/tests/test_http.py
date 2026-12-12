@@ -3,6 +3,7 @@ sys.path.insert(0, os.path.dirname(__file__)); from helpers import *
 HOME = fresh_home()
 from hq.core import HQ
 from hq.config import local_worker_token
+from hq.auth import observer_token
 from hq.worker import Worker, detect_caps
 
 hq = HQ(); srv, URL = start_server(hq)
@@ -29,6 +30,7 @@ class Http(unittest.TestCase):
         s, _ = api(URL, "/api/worker/claim", {}, headers={"X-Worker-Id": "alienware-local", "Authorization": "Bearer nope"}); self.assertEqual(s, 401)
         s, _ = api(URL, "/api/worker/claim", {}, headers={"X-Worker-Id": "alienware-local", "Authorization": "Bearer " + local_worker_token()}); self.assertEqual(s, 200)
         s, _ = api(URL, "/api/events", {"type": "X"}, headers={"Authorization": "Bearer nope"}); self.assertEqual(s, 401)
+        s, _ = api(URL, "/api/events", {"type": "X", "dedup_key": "w1"}, headers={"Authorization": "Bearer " + local_worker_token()}); self.assertEqual(s, 401)   # worker token is NOT an event token
 
     def test_bind_loopback_only(self):
         from hq.server import serve
@@ -93,13 +95,14 @@ class WorkerE2E(unittest.TestCase):
         self.assertIn(w["status"], ("ONLINE", "BUSY")); self.assertLess(w["age_s"], 10)
 
     def test_hook_end_to_end(self):
-        env = dict(os.environ, ALI_HQ_URL=URL, ALI_HQ_TOKEN=local_worker_token(), ALI_HQ_TASK_ID="tsk-x", ALI_HQ_AGENT_ID="software-developer")
+        env = dict(os.environ, ALI_HQ_URL=URL, ALI_HQ_TOKEN=observer_token(), ALI_HQ_TASK_ID="tsk-forged", ALI_HQ_AGENT_ID="software-developer")
         p = {"hook_event_name": "PostToolUse", "session_id": "hook-s1", "tool_name": "Bash", "tool_use_id": "u1",
              "tool_input": {"command": "rm -rf secret-path --token=ABC"}, "tool_response": {"stdout": "TOPSECRET"}, "model": "m"}
         for _ in range(2): subprocess.run([sys.executable, "hooks/ali_hq_hook.py"], input=json.dumps(p), text=True, env=env, timeout=10)
         ev = [e for e in api(URL, "/api/events?limit=500")[1]["events"] if e["session_id"] == "hook-s1"]
         self.assertEqual(len(ev), 1)                                                      # dedup across identical deliveries
         blob = json.dumps(ev); self.assertNotIn("TOPSECRET", blob); self.assertNotIn("ABC", blob); self.assertEqual(ev[0]["meta"]["tool_brief"]["command_head"], "rm")
+        self.assertIsNone(ev[0]["task_id"]); self.assertEqual(ev[0]["managed"], 0)       # observer token cannot claim a task identity
 
     def test_hook_spool_when_server_down(self):
         env = dict(os.environ, ALI_HQ_URL="http://127.0.0.1:9", ALI_HQ_HOME=HOME)

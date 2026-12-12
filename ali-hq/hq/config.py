@@ -42,5 +42,5 @@ DEFAULTS = {
     "experimental_enabled": False, "additional_budget_usd": 0.0,
     "worker_online_s": 30, "worker_unreachable_s": 120, "lease_s": 120,
     "max_delegation_depth": 3, "max_tasks_per_project": 40, "default_max_retries": 2,
-    "power_mode": "MANUAL", "mode": "LIVE",
+    "power_mode": "MANUAL", "mode": "LIVE", "halt": False,
 }

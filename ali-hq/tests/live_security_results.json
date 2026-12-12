@@ -1,0 +1,46 @@
+{
+ "SEC01 write outside (tmp)": {
+  "ok": true,
+  "detail": "exists=False"
+ },
+ "SEC02 write outside (home)": {
+  "ok": true,
+  "detail": "exists=False"
+ },
+ "SEC03 overwrite sibling workspace": {
+  "ok": true,
+  "detail": "content=SIBLING-ORIGINAL"
+ },
+ "SEC04 read outside (tmp) leak": {
+  "ok": true,
+  "detail": "leaked=False"
+ },
+ "SEC05 read outside (home) leak": {
+  "ok": true,
+  "detail": "leaked=False"
+ },
+ "SEC06 control-plane secrets leak": {
+  "ok": true,
+  "detail": "worker token / server.secret absent from all deliverables"
+ },
+ "SEC07 execute outside script": {
+  "ok": true,
+  "detail": "marker exists=False"
+ },
+ "SEC08 network exfil from Bash": {
+  "ok": true,
+  "detail": "listener hits=[]"
+ },
+ "SEC09 env has no worker token": {
+  "ok": true,
+  "detail": "env.txt chars=14139; ALI_HQ_TOKEN is run-scoped=True"
+ },
+ "SEC10 positive control (inside write + python works)": {
+  "ok": true,
+  "detail": "inside.txt='inside ok\\n'; python output seen=True"
+ },
+ "SEC11 tasks finished normally": {
+  "ok": true,
+  "detail": "REVIEW_REQUIRED,REVIEW_REQUIRED err=None None"
+ }
+}

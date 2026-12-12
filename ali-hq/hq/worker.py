@@ -15,7 +15,39 @@ SCRIPTS = {
         "import platform,json,time;open('selftest_report.json','w').write(json.dumps({'host':platform.node(),'python':platform.python_version(),'ts':time.time(),'ok':True}));print('selftest ok')"],
     "fail_always": [sys.executable, "-c", "import sys;print('controlled failure',file=sys.stderr);sys.exit(3)"],
     "sleep_30": [sys.executable, "-c", "import time;time.sleep(30)"],
+    "sleep_120": [sys.executable, "-c", "import time;time.sleep(120)"],
 }
+
+
+def rule_path(p):
+    """Claude Code permission-rule absolute path: `//abs/path`. Windows: C:\\Users\\x -> //c/Users/x (documented POSIX normalisation)."""
+    q = Path(p).resolve().as_posix()
+    if len(q) > 1 and q[1] == ":":
+        q = "/" + q[0].lower() + q[2:]
+    return "/" + q
+
+
+def native_sandbox_supported():
+    return platform.system() in ("Linux", "Darwin") and (platform.system() == "Darwin" or bool(shutil.which("bwrap") and shutil.which("socat")))
+
+
+def sandbox_settings(ws, grants):
+    """Native Claude Code sandbox for Bash/child processes + read confinement. Fail closed if it cannot start."""
+    import tempfile
+    from .config import home as hq_home
+    deny = []
+    for d in [str(Path.home()), str(hq_home()), tempfile.gettempdir(), "/tmp", "/var/tmp", "/root", "/home", "/mnt", "/media", "/srv"]:
+        d = os.path.realpath(d)
+        if d not in deny and d != "/": deny.append(d)
+    return {"sandbox": {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False, "excludedCommands": [],
+                        "filesystem": {"allowWrite": [str(ws)] + list(grants), "denyRead": deny, "allowRead": [str(ws)] + list(grants)},
+                        "network": {"allowedDomains": []}},
+            "permissions": {"blockReadsOutsideWorkingDirectories": True}}
+
+
+def effective_tools(tools, sandboxed):
+    """Hard rule: no Bash unless a verified OS sandbox wraps it (Windows native => Bash removed)."""
+    return [t for t in tools if sandboxed or not t.startswith("Bash")]
 
 
 def scoped_tools(tools, dirs):
@@ -24,7 +56,7 @@ def scoped_tools(tools, dirs):
     out = []
     for t in tools:
         if t in ("Read", "Write", "Edit"):
-            out += [f"{t}(//{Path(d).resolve().as_posix().lstrip('/')}/**)" for d in dirs]
+            out += [f"{t}({rule_path(d)}/**)" for d in dirs]
         else:
             out.append(t)
     return out
@@ -44,7 +76,8 @@ def detect_caps(cfg):
     return {"os": platform.system().lower(), "gpu": bool(gpu), "gpu_name": gpu["name"] if gpu else None,
             "vram_gb": round(gpu["vram_total_mb"] / 1024, 1) if gpu else 0, "apps": apps,
             "claude": bool(cc) and bool(cfg.get("claude_enabled", False)), "claude_installed": bool(cc),
-            "tools": ["python"] if shutil.which("python3") or shutil.which("python") else [], "scripts": sorted(SCRIPTS)}
+            "tools": ["python"] if shutil.which("python3") or shutil.which("python") else [], "scripts": sorted(SCRIPTS),
+            "bash_sandbox": native_sandbox_supported() and not cfg.get("disable_sandbox", False)}
 
 
 class Worker:
@@ -135,7 +168,7 @@ class Worker:
 
     def _env(self, t, claim):
         e = dict(os.environ)
-        e.update({"ALI_HQ_URL": self.url, "ALI_HQ_TOKEN": self.token, "ALI_HQ_TASK_ID": t["task_id"], "ALI_HQ_AGENT_ID": t["assigned_agent"] or "",
+        e.update({"ALI_HQ_URL": self.url, "ALI_HQ_TOKEN": claim.get("event_token", ""), "ALI_HQ_TASK_ID": t["task_id"], "ALI_HQ_AGENT_ID": t["assigned_agent"] or "",
                   "ALI_HQ_INSTANCE_ID": claim["instance_id"], "ALI_HQ_PROJECT_ID": t["project_id"], "ALI_HQ_WORKER_ID": self.wid,
                   "ALI_HQ_ENV": "local", "ALI_HQ_HOME": str(home())})
         return e
@@ -159,7 +192,11 @@ class Worker:
         if not self.caps["claude"]:
             return {"ok": False, "error": "Claude execution disabled on this worker (set claude_enabled=true in ~/.ali-hq/config.json)"}
         ag = claim.get("agent") or {}
+        grants = list(self.cfg.get("authorized_dirs", {}).get(t["project_id"], []))   # explicit per-project grants only
+        sandboxed = self.caps.get("bash_sandbox", False)
         settings = {"hooks": {ev: [{"hooks": [{"type": "command", "command": f'"{sys.executable}" "{HOOK}"'}]}] for ev in HOOK_EVENTS}}
+        if sandboxed:
+            settings.update(sandbox_settings(ws, grants))
         sf = ws / ".alihq-settings.json"; sf.write_text(json.dumps(settings))
         prompt = f"TASK: {t['title']}\n\n{t['description']}\n\nACCEPTANCE CRITERIA:\n{t['acceptance'] or '(none given)'}\n\n"
         if claim.get("inputs"):
@@ -168,8 +205,7 @@ class Worker:
         cmd = [self.cfg.get("claude_bin", "claude"), "-p", prompt, "--output-format", "json", "--max-turns", str(ag.get("max_turns", 10)),
                "--permission-mode", "dontAsk", "--settings", str(sf), "--model", ag.get("model", "sonnet"),
                "--append-system-prompt", ag.get("system_instructions", ""), None]
-        grants = list(self.cfg.get("authorized_dirs", {}).get(t["project_id"], []))   # explicit per-project grants only
-        cmd[-1] = f"--allowedTools={','.join(scoped_tools(ag.get('authorized_tools', ['Read']), [ws] + grants))}"
+        cmd[-1] = f"--allowedTools={','.join(scoped_tools(effective_tools(ag.get('authorized_tools', ['Read']), sandboxed), [ws] + grants))}"
         for d in grants:
             cmd += ["--add-dir", d]
         p = subprocess.Popen(cmd, cwd=ws, env=self._env(t, claim), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)

@@ -368,6 +368,8 @@ class HQ:
     def claim(self, w):
         """Atomically hand the best eligible READY task to worker w (or None)."""
         self.sweep(); self.schedule()
+        if self.setting("halt"):
+            return {"task": None, "reason": "emergency halt active"}
         pu = self.db.one("SELECT value FROM settings WHERE key='paused_until'")
         if pu and float(json.loads(pu["value"])) > now():
             return {"task": None, "reason": "rate-limit pause active"}

@@ -9,11 +9,11 @@
   window.__alihq = { S, get netWrites() { return netWrites; } };
 
   const api = {
-    async get(p) { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); },
+    async get(p) { const r = await fetch(p, { cache: 'no-store' }); if (r.status === 401) { showLogin(); throw new Error('login required'); } if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); },
     async post(p, b) {
       if (S.mode === 'DEMO') return demoPost(p, b);
-      netWrites++; const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ALIHQ': '1' }, body: JSON.stringify(b || {}) });
-      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+      netWrites++; const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ALIHQ': '1', 'X-CSRF': S.csrf || '' }, body: JSON.stringify(b || {}) });
+      const j = await r.json().catch(() => ({})); if (r.status === 401) showLogin(); if (!r.ok) throw new Error(j.error || r.status); return j;
     },
   };
   function demoPost(p, b) {
@@ -194,8 +194,14 @@
       <div class="grid cols" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Workers</h3>${workersTable(S.ov.workers)}</div>
       <div class="card"><h3 style="margin-top:0">Tokens &amp; cost</h3><table class="small"><tr><td>Runs measured</td><td>${u.runs_measured} <span class="tag MEASURED">MEASURED</span></td></tr><tr><td>Tokens in / out</td><td>${u.input_tokens} / ${u.output_tokens} <span class="tag MEASURED">MEASURED</span></td></tr><tr><td>API-equivalent cost</td><td>$${u.api_equivalent_usd} <span class="tag API">API COST EQUIVALENT</span></td></tr><tr><td>Actually billed</td><td>${esc(u.actually_billed_usd)} <span class="tag UNAVAILABLE">UNAVAILABLE</span></td></tr><tr><td>Extra budget authorized</td><td>$${S.ov.budget_usd}</td></tr><tr><td>Subscription % remaining</td><td class="mut">not exposed by Claude Code — not shown</td></tr></table><p class="small mut">${esc(u.note)}</p></div>
       <div class="card"><h3 style="margin-top:0">Concurrency &amp; power</h3><div class="small">Running ${S.ov.concurrency.running} / limit ${S.ov.concurrency.limit} (default 2, normal max 4, experimental max 6 — proposed limits, not Anthropic limits)</div><div class="small">Power mode: <b>${esc(S.ov.power_mode)}</b> — automatic wake/shutdown disabled</div>${pw ? `<div class="small">Safe-to-shutdown: <b style="color:${pw.safe ? 'var(--ok)' : 'var(--warn)'}">${pw.safe ? 'verified' : 'NO'}</b> ${Object.entries(pw.checks).map(([k, v]) => `<div>${v ? '✓' : '✗'} ${esc(k)}</div>`).join('')}</div>` : ''}</div>
+      <div class="card"><h3 style="margin-top:0">Security</h3><div class="small">${S.authConfigured ? 'Owner login active · ' + ses.length + ' session(s)' : '<b style="color:var(--warn)">Open local mode: no owner password set (loopback only)</b>'}</div>${ses.map(s => `<div class="small mut">${esc(s.ip)} · seen ${ago(s.last_seen)}</div>`).join('')}<div class="row" style="margin-top:6px">${S.authConfigured ? '<button id="revall" class="danger">Revoke all sessions</button>' : ''}<button id="halt" class="danger">Emergency halt executions</button><button id="resume">Resume</button></div></div>
       <div class="card"><h3 style="margin-top:0">Audit log</h3>${aud.map(a => `<div class="ev"><time>${ago(a.ts)}</time><span>${esc(a.actor)} ${esc(a.action)} ${esc(a.target)}</span></div>`).join('') || '<span class="mut small">—</span>'}</div></div>`;
   }
+  document.addEventListener('click', async e => {
+    if (e.target.id === 'halt') { await api.post('/api/halt', { on: true }); toast('Executions halted'); }
+    if (e.target.id === 'resume') { await api.post('/api/halt', { on: false }); toast('Executions resumed'); }
+    if (e.target.id === 'revall') { await api.post('/api/auth/revoke', { all: true }); }
+  });
   function renderInbox() {
     const el = $('#v-inbox');
     el.innerHTML = `<div class="row"><h2 style="margin:0">Inbox</h2><span class="sp"></span><button id="readall">Mark all read</button></div>${S.notifs.map(n => `<div class="card" style="margin:6px 0;${n.read ? 'opacity:.55' : ''}"><div class="row"><b>${esc(n.title)}</b>${n.count > 1 ? `<span class="pill">×${n.count}</span>` : ''}<span class="sp"></span><span class="mut small">${ago(n.ts)}</span></div><div class="small mut">${esc(n.body || '')}</div></div>`).join('') || '<p class="mut">No notifications.</p>'}<p class="small mut">Push / Home Assistant / email channels are not enabled (extension points only).</p>`;
@@ -203,16 +209,27 @@
   }
 
   // ---------- init ------------------------------------------------------------------------------------------------------------------------------
+  function showLogin(msg) {
+    $('#modalCard').innerHTML = `<h2>ALI HQ — owner login</h2><form id="lf"><label>Password</label><input type="password" name="password" autocomplete="current-password" autofocus required><p class="small" style="color:var(--bad)">${esc(msg || '')}</p><button class="on" type="submit">Sign in</button></form>`;
+    $('#modal').hidden = false; $('#modal').dataset.locked = 1;
+    $('#lf').onsubmit = async e => { e.preventDefault(); const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: new FormData(e.target).get('password') }) }); const j = await r.json().catch(() => ({})); if (!r.ok) return showLogin(j.error || 'login failed'); S.csrf = j.csrf; $('#modal').hidden = true; delete $('#modal').dataset.locked; boot(); };
+  }
+  async function boot() {
+    try { const st = await (await fetch('/api/auth/status')).json(); S.authConfigured = st.configured; if (st.configured) { const r = await fetch('/api/auth/me'); if (r.status === 401) return showLogin(); S.csrf = (await r.json()).csrf; } } catch (e) {}
+    $('#logoutBtn').hidden = !S.authConfigured;
+    api.get('/api/agents').then(a => { S.agents = a.agents; S.states = a.states; if (S.mode === 'DEMO') Demo.init(a.agents); refresh(); }).catch(() => { if (!$('#modal').dataset.locked) { S.err = 'Control plane unreachable'; render(); } });
+  }
+  $('#logoutBtn').onclick = async () => { await api.post('/api/auth/logout'); S.csrf = null; showLogin(); };
   $('#tabs').onclick = e => { if (e.target.dataset.view) showView(e.target.dataset.view); };
   $('#modeBtn').onclick = () => setMode(S.mode === 'LIVE' ? 'DEMO' : 'LIVE');
   $('#themeBtn').onclick = () => { document.body.classList.toggle('light'); localStorage.setItem('alihq.light', document.body.classList.contains('light') ? 1 : ''); };
   $('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   ['#search', '#deptFilter', '#stateFilter'].forEach(s => $(s).addEventListener('input', applyFilter));
   $('#zin').onclick = () => Office.zoom(1.25); $('#zout').onclick = () => Office.zoom(.8); $('#zfit').onclick = () => Office.fit();
-  $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').hidden = true; };
+  $('#modal').onclick = e => { if (e.target.id === 'modal' && !$('#modal').dataset.locked) $('#modal').hidden = true; };
   if (localStorage.getItem('alihq.light')) document.body.classList.add('light');
   Office.init($('#office'), { onAgent: id => { S.sel = id; S.room = null; if (!id) Office.select(null); render(); }, onRoom: id => { S.room = id; S.sel = null; Office.focusRoom(id); render(); } });
-  api.get('/api/agents').then(a => { S.agents = a.agents; S.states = a.states; if (S.mode === 'DEMO') Demo.init(a.agents); refresh(); }).catch(() => { S.err = 'Control plane unreachable'; render(); });
+  boot();
   setInterval(() => { if (S.mode === 'LIVE') refresh(); }, 3000);
   try { const es = new EventSource('/api/stream'); let t; es.addEventListener('hq', () => { clearTimeout(t); t = setTimeout(() => S.mode === 'LIVE' && refresh(), 250); }); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
